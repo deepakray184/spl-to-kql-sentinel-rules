@@ -58,9 +58,13 @@ jobs:
 
       - name: Deploy selected rule pack
         shell: bash
+        env:
+          RESOURCE_GROUP: ${{ inputs.resource_group }}
+          WORKSPACE_NAME: ${{ inputs.workspace_name }}
+          ENABLE_RULES: ${{ inputs.enable_rules }}
         run: |
           az deployment group create \
             --name "sentinel-${{ inputs.pack }}-${{ github.run_id }}" \
-            --resource-group "${{ inputs.resource_group }}" \
+            --resource-group "$RESOURCE_GROUP" \
             --template-file "${{ steps.template.outputs.file }}" \
-            --parameters workspaceName="${{ inputs.workspace_name }}" enableRules="${{ inputs.enable_rules }}"
+            --parameters "workspaceName=$WORKSPACE_NAME" "enableRules=$ENABLE_RULES"
