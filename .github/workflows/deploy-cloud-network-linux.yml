@@ -1,17 +1,8 @@
-name: Deploy Sentinel rule pack
+name: Deploy Cloud, network, and Linux rules to Azure
 
 on:
   workflow_dispatch:
     inputs:
-      pack:
-        description: Rule pack to deploy
-        required: true
-        type: choice
-        options:
-          - process
-          - file-registry
-          - windows-event
-          - cloud-network-linux
       resource_group:
         description: Existing Azure resource group containing the Sentinel workspace
         required: true
@@ -21,7 +12,7 @@ on:
         required: true
         type: string
       enable_rules:
-        description: Enable this pack's rules after deployment (review workspace limits first)
+        description: Enable rules after deployment (review workspace limits first)
         required: true
         default: false
         type: boolean
@@ -44,19 +35,7 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Select template
-        id: template
-        shell: bash
-        run: |
-          case "${{ inputs.pack }}" in
-            process) echo "file=1-process-rules.json" >> "$GITHUB_OUTPUT" ;;
-            file-registry) echo "file=2-file-registry-rules.json" >> "$GITHUB_OUTPUT" ;;
-            windows-event) echo "file=3-windows-event-rules.json" >> "$GITHUB_OUTPUT" ;;
-            cloud-network-linux) echo "file=4-cloud-network-linux-rules.json" >> "$GITHUB_OUTPUT" ;;
-            *) echo "Unsupported rule pack" >&2; exit 1 ;;
-          esac
-
-      - name: Deploy selected rule pack
+      - name: Deploy Cloud, network, and Linux rule pack
         shell: bash
         env:
           RESOURCE_GROUP: ${{ inputs.resource_group }}
@@ -64,7 +43,7 @@ jobs:
           ENABLE_RULES: ${{ inputs.enable_rules }}
         run: |
           az deployment group create \
-            --name "sentinel-${{ inputs.pack }}-${{ github.run_id }}" \
+            --name "sentinel-cloud-network-linux-${{ github.run_id }}" \
             --resource-group "$RESOURCE_GROUP" \
-            --template-file "${{ steps.template.outputs.file }}" \
+            --template-file "4-cloud-network-linux-rules.json" \
             --parameters "workspaceName=$WORKSPACE_NAME" "enableRules=$ENABLE_RULES"
