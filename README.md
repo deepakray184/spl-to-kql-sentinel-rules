@@ -15,20 +15,16 @@ The templates already contain KQL queries. They target Microsoft Sentinel and us
 
 ## Deploy to Azure
 
-Set up GitHub Actions authentication once:
-
-1. Open **Settings → Secrets and variables → Actions** and add repository secrets `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, and `AZURE_SUBSCRIPTION_ID`.
-2. Configure an Azure identity with federated credentials for this repository and the `main` branch. Grant it permission to deploy resource group templates and create or update Sentinel alert rules in the target resource group.
-3. Select a pack below. Each button opens its own manually triggered GitHub Actions workflow. Enter the existing Azure resource group and Sentinel Log Analytics workspace name. Rules default to disabled so you can review the deployment first.
+These are native Azure Portal template links. Azure Portal downloads the selected ARM template, then prompts you to sign in and provide the deployment details. The repository is public so Azure can read the templates without GitHub credentials.
 
 | Rule pack | Deploy |
 | --- | --- |
-| Process | [![Deploy to Azure](https://aka.ms/deploytoazurebutton)](https://github.com/deepakray184/spl-to-kql-sentinel-rules/actions/workflows/deploy-process.yml) |
-| File and registry | [![Deploy to Azure](https://aka.ms/deploytoazurebutton)](https://github.com/deepakray184/spl-to-kql-sentinel-rules/actions/workflows/deploy-file-registry.yml) |
-| Windows events | [![Deploy to Azure](https://aka.ms/deploytoazurebutton)](https://github.com/deepakray184/spl-to-kql-sentinel-rules/actions/workflows/deploy-windows-event.yml) |
-| Cloud, network, and Linux | [![Deploy to Azure](https://aka.ms/deploytoazurebutton)](https://github.com/deepakray184/spl-to-kql-sentinel-rules/actions/workflows/deploy-cloud-network-linux.yml) |
+| Process | [![Deploy to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fdeepakray184%2Fspl-to-kql-sentinel-rules%2Fmain%2F1-process-rules.json) |
+| File and registry | [![Deploy to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fdeepakray184%2Fspl-to-kql-sentinel-rules%2Fmain%2F2-file-registry-rules.json) |
+| Windows events | [![Deploy to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fdeepakray184%2Fspl-to-kql-sentinel-rules%2Fmain%2F3-windows-event-rules.json) |
+| Cloud, network, and Linux | [![Deploy to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fdeepakray184%2Fspl-to-kql-sentinel-rules%2Fmain%2F4-cloud-network-linux-rules.json) |
 
-These buttons start the matching GitHub Actions deployment workflow. They do not create a workspace or enable Sentinel on one. The selected workspace must already have the data connectors and tables required by its rules. Review workspace limits and existing rules before enabling a pack.
+After selecting a button, authenticate in Azure Portal, choose the subscription and existing resource group, enter the Sentinel workspace name, then review the deployment. `enableRules` defaults to `false`, so the rules deploy disabled. Enable them only after checking data availability, workspace limits, and existing rules. The target resource group and workspace must already exist, and the deployment identity needs permission to create or update Sentinel analytics rules.
 
 ## Deploy locally with Azure CLI
 
