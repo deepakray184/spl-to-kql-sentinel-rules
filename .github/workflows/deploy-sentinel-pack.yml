@@ -1,0 +1,66 @@
+name: Deploy Sentinel rule pack
+
+on:
+  workflow_dispatch:
+    inputs:
+      pack:
+        description: Rule pack to deploy
+        required: true
+        type: choice
+        options:
+          - process
+          - file-registry
+          - windows-event
+          - cloud-network-linux
+      resource_group:
+        description: Existing Azure resource group containing the Sentinel workspace
+        required: true
+        type: string
+      workspace_name:
+        description: Existing Sentinel Log Analytics workspace name
+        required: true
+        type: string
+      enable_rules:
+        description: Enable this pack's rules after deployment (review workspace limits first)
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Sign in to Azure with OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Select template
+        id: template
+        shell: bash
+        run: |
+          case "${{ inputs.pack }}" in
+            process) echo "file=1-process-rules.json" >> "$GITHUB_OUTPUT" ;;
+            file-registry) echo "file=2-file-registry-rules.json" >> "$GITHUB_OUTPUT" ;;
+            windows-event) echo "file=3-windows-event-rules.json" >> "$GITHUB_OUTPUT" ;;
+            cloud-network-linux) echo "file=4-cloud-network-linux-rules.json" >> "$GITHUB_OUTPUT" ;;
+            *) echo "Unsupported rule pack" >&2; exit 1 ;;
+          esac
+
+      - name: Deploy selected rule pack
+        shell: bash
+        run: |
+          az deployment group create \
+            --name "sentinel-${{ inputs.pack }}-${{ github.run_id }}" \
+            --resource-group "${{ inputs.resource_group }}" \
+            --template-file "${{ steps.template.outputs.file }}" \
+            --parameters workspaceName="${{ inputs.workspace_name }}" enableRules="${{ inputs.enable_rules }}"
