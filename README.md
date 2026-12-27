@@ -43,6 +43,28 @@ pie showData
 
 “Other tactics” combines Command and Control (56), Lateral Movement (54), Collection (45), Exfiltration (23), Reconnaissance (14), and Resource Development (8).
 
+## Log sources covered
+
+The queries reference these Microsoft Sentinel tables. The coverage count is the number of rules that query each table; one rule can use more than one table.
+
+| Log table | What the rules look for | Packs | Rules referencing table |
+| --- | --- | --- | ---: |
+| `DeviceProcessEvents` | Endpoint process creation and command-line activity | Process | 426 |
+| `DeviceRegistryEvents` | Endpoint registry changes | File and registry | 151 |
+| `DeviceFileEvents` | Endpoint file activity | File and registry | 52 |
+| `Event` | Windows event records, including Sysmon and PowerShell events | Windows events | 197 |
+| `SecurityEvent` | Windows Security event records | Windows events | 50 |
+| `Syslog` | Linux and Unix logs, including auditd, Linux Sysmon, SSH, and kernel activity | Cloud, network, and Linux; Linux | 279 |
+| `AWSCloudTrail` | AWS API and control-plane activity | Cloud, network, and Linux | 20 |
+| `CommonSecurityLog` | CEF-formatted network and security appliance logs | Cloud, network, and Linux; Linux | 21 |
+| `OfficeActivity` | Microsoft 365 audit activity | Cloud, network, and Linux | 14 |
+| `AuditLogs` | Microsoft Entra audit events | Cloud, network, and Linux | 7 |
+| `AzureActivity` | Azure subscription and resource management activity | Cloud, network, and Linux | 4 |
+| `DnsEvents` | DNS activity | Cloud, network, and Linux | 2 |
+| `SecurityAlert` | Existing Sentinel alert records | Linux | 1 |
+
+These counts are table-to-rule references, not distinct detections. One Linux correlation rule queries both `Syslog` and `CommonSecurityLog`, so the table counts add up to 1,224 references across 1,223 rules.
+
 ## Rule packs
 
 | Pack | Coverage focus | Rules | Template |
